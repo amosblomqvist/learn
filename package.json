@@ -1,6 +1,6 @@
 {
   "name": "teacher-sab",
-  "version": "0.6.2",
+  "version": "0.7.0",
   "description": "A teaching system that works in any AI harness - opencode, Claude Code, Codex, Cursor, pi, plain chat. The teach skill reads the learner's profile every session, probes before explaining, and spaces review across sessions. Pedagogy by amosblomqvist/learn (forked); harness-agnostic installer and improvements by K1NGS1LVER.",
   "type": "module",
   "bin": {
