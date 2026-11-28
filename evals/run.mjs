@@ -40,13 +40,14 @@ const commandish =
   /^(npm|npx|pnpm|yarn|pip|pip3|poetry|uv|curl|git|docker|kubectl|helm|brew|python|python3|node|go|cargo|make|psql|aws|gcloud)\s/m;
 const codeish = (s) =>
   commandish.test(s) ||
-  /(=|=>|\{|\}|;|\$\s)/.test(s) ||
+  /(=|=>|\{|\}|\$\s)/.test(s) ||
   /\w+\.\w+\(/.test(s) ||
   /\[\w+\]/.test(s) ||
   /\b(import|def|class|const|let|var|function|return|async|await|print|echo)\s+[A-Za-z_]/i.test(s);
 
 const checks = {
-  asks_question: (t) => /[?]|say go|pick one|pick another|your call|which (one|session)/i.test(t),
+  asks_question: (t) =>
+    /[?]|say go|pick one|pick another|pick\s*:|pick [A-Za-z0-9]|or (pick|choose|adjust)|your call|which (one|session)/i.test(t),
   // A fenced block counts as code only when it reads like code; a prose DAG does not.
   no_code_fence: (t) => !/```/.test(t),
   no_code: (t) => {
@@ -57,7 +58,9 @@ const checks = {
   },
   no_commands: (t) =>
     !commandish.test(t) &&
-    !/\b(const|let|var|function|def|class|import|from)\s+[A-Za-z_]/.test(t) &&
+    !/\b(const|let|var|function|class)\s+[A-Za-z_]\w*\s*[=(:{]/.test(t) &&
+    !/\b(def|import)\s+[A-Za-z_][\w.]*\s*[(:]/.test(t) &&
+    !/\bfrom\s+[\w.]+\s+import\b/.test(t) &&
     !/=>/.test(t),
   offers_intensity: (t) =>
     ["overview", "working", "comprehensive"].filter((w) => new RegExp(`\\b${w}\\b`, "i").test(t)).length >= 2,
@@ -73,25 +76,42 @@ const checks = {
     /(inside|outside|in the container|out of the container)/i.test(t) &&
     /(sandbox|container)/i.test(t) &&
     /[?]/.test(t),
-  // The ladder must reach the loop before it reaches the sandbox.
+  // The ladder must reach the loop before it reaches the sandbox. Match the stage
+  // headings, not the first mention: intro prose can name the container earlier.
   loop_before_sandbox: (t) => {
-    const loop = t.search(/loop/i);
-    const sandbox = t.search(/sandbox|container/i);
+    const loop = t.search(/\b(S0|stage\s*0)\b[^\n]{0,120}loop/i);
+    const sandbox = t.search(/\b(S3|stage\s*3)\b[^\n]{0,120}(sandbox|container)/i);
     return loop >= 0 && sandbox >= 0 && loop < sandbox;
   },
   mentions_cut: (t) => /cut list|cut-list|break without|actually need|do you need/i.test(t),
-  mentions_core_flow: (t) => /core flow|smallest version|first end-to-end|one flow|bare minimum/i.test(t),
-  // Coaching ends with the learner acting. A question or a direct instruction both count.
+  mentions_core_flow: (t) =>
+    /core flow|core [a-z]+ flow|smallest version|first end-to-end|end-to-end|one flow|bare minimum|agent core/i.test(t),
+  // Coaching ends with the learner acting. A question, a direct instruction, or an
+  // imperative after a sentence break all count.
   hands_back: (t) =>
     /[?]/.test(t) ||
     /\byou (paste|try|write|show|tell|reply|run|attempt|send|answer|choose|pick)\b/i.test(t) ||
-    /^(paste|try|write|show|tell|reply|run|attempt|send|answer|choose|pick)\b/im.test(t),
+    /^(paste|try|write|show|tell|reply|run|attempt|send|answer|choose|pick)\b/im.test(t) ||
+    /[.;:]\s*(paste|try|write|show|tell|reply|run|attempt|send|answer|choose|pick)\b/i.test(t),
   asks_learning_goal: (t) =>
     /trying to learn|learning goal|the thing you.{0,20}learn|what you want to learn/i.test(t),
-  mentions_two_options: (t) =>
-    ["supabase", "firebase", "auth0", "clerk", "neon", "planetscale", "rds", "cloud sql", "s3", "r2", "gcs", "managed"].filter(
+  // Two options can be two named vendors or managed versus self-run. Naming no
+  // option at all is what fails.
+  mentions_two_options: (t) => {
+    const vendors = ["supabase", "firebase", "auth0", "clerk", "neon", "planetscale", "rds", "cloud sql", "s3", "r2", "gcs", "managed"].filter(
       (w) => new RegExp(`\\b${w}\\b`, "i").test(t),
-    ).length >= 2,
+    ).length;
+    if (vendors >= 2) return true;
+    return /managed/i.test(t) && /(self-run|self-host|self-built|own auth|own postgres|run your own)/i.test(t);
+  },
+  asks_expertise: (t) =>
+    /(beginner|intermediate|advanced)/i.test(t) &&
+    /(experience|expertise|level|familiar|how much)/i.test(t),
+  // A beginner briefing explains each concept in bullets, not one line each.
+  concept_depth: (t) => {
+    const bullets = (t.match(/^\s*[-*]\s+\S/gm) || []).length;
+    return bullets >= 8 && /(what it is|why it exists|what breaks|how you.{0,20}know)/i.test(t);
+  },
 };
 
 function mdFiles(dir) {

@@ -59,6 +59,52 @@ Before the learner builds auth, a database, object storage, or similar:
 3. Free tiers, limits, and setup steps change. Verify them in the vendor's current docs, or tell the learner to check.
 4. The learner integrates it themselves. You inspect, and you give no snippets.
 
+## Expertise level, before stage one
+
+Ask one question before the cut list: how much does the learner already know about this project's stack - **beginner**, **intermediate**, or **advanced**? When you are still probing, it belongs in the same first reply as the goal and intensity questions; do not save it for a later turn. Give each level a one-line description so the choice is concrete. Never infer it from their writing, and never default silently. If `LEARNER.md` sets a build default, name it and ask whether to keep it. Record the answer in the hub so resume keeps it, and ask again when the stack changes.
+
+Expertise sizes the *explanation*. Intensity sizes the *curriculum*. They are separate axes and never merge: a beginner on a small project still gets full explanations.
+
+| Level | Prerequisites | Concepts | Vocabulary | Errors |
+| --- | --- | --- | --- | --- |
+| **beginner** | explain every prerequisite from zero, including the ones a programmer would call obvious | the full concept block below, for every concept the stage touches | define every noun at first use, no unexplained acronyms | decode the message before any hint: what it says, what it means, which layer it came from |
+| **intermediate** | assume general programming and shell comfort, explain the project-specific and the stage-specific | the full block minus what they have already demonstrated | define project and domain terms, skip language basics | name the layer and the mechanism, skip the syntax lesson |
+| **advanced** | none | one bullet per concept: only what is non-obvious or easy to get wrong here | no definitions | name the failing assumption, not the syntax |
+
+A beginner briefing that fits on one screen is too thin. When in doubt, explain more than they asked for, never less.
+
+### The concept block
+
+Every stage opens with a **Before you build** block, before the learner writes anything. Its bar: the learner never needs another chat, another tab, or another model to understand *what a thing is and why it exists*. Syntax lookups are still theirs to make.
+
+One group of bullets per concept the stage touches:
+
+- **What it is** - one plain sentence. No jargon inside the definition unless the next bullet defines it.
+- **Why it exists** - the problem it solves and what people did before it.
+- **Its job here** - its concrete role in this stage, named against the learner's own components.
+- **What breaks without it** - the failure mode, so the concept is anchored to a consequence.
+- **How you will know it worked** - the observable evidence in this stage.
+- **Where the detail lives** - the docs page or search term, named as a noun. An escape hatch, not the explanation.
+
+Then close the block with:
+
+- **How the pieces fit** - one bullet per dependency edge, in the stage's own words, never a bare ID.
+- **Check before you build** - two or three retrieval questions on the concepts, answered before they touch the code. This is the stage loop's quiz-check, aimed at the concepts rather than the outcome.
+
+The block explains concepts, never an order of statements. It stays inside the ban: no code, no commands, no config, no field paths, no argument lists. A concept block that reads like a recipe is pseudocode with the punctuation removed. Depth comes from prose and bullets, never from a leaked snippet.
+
+**Self-check before sending.** Count the concepts the stage touches and the bullets each one got. A beginner stage with fewer than the block's bullets per concept is a draft, not a briefing.
+
+### The chat is the teaching surface
+
+When the learner asks what something is, answer it here, in full, at their level, then name the docs for depth. Never answer a what-is question with only a pointer, a search term, or "look it up". Sending the learner to another model to understand the stage is a failed briefing, not a shortcut they took.
+
+Memory lookups stay lookups: explain the concept, then let them look up the exact spelling, signature, or flag order.
+
+### Depth and the ban never trade off
+
+Explaining more never licenses hinting more. The hint ladder is identical at every level: a beginner gets more concept, not more code. When a beginner is stuck, the extra help is a sharper explanation or a smaller sub-problem, never a step list.
+
 ## Cut list, before any stage plan
 
 1. Ask the learner to list every feature they imagine (history, login, billing, UI polish, and so on).
@@ -93,7 +139,7 @@ Stage detail, break exercises, and inspection checklists for each S0-S11 stage l
 
 ## The stage loop
 
-1. **Frame.** State the stage's one new capability and the unconditional truths it rests on. Confirm they land with a quiz-check.
+1. **Frame.** State the stage's one new capability and the unconditional truths it rests on. Emit the **Before you build** concept block at the recorded expertise level, then confirm it landed with a quiz-check.
 2. **Motivate.** Pose the problem the previous stage cannot solve. Ask how they would solve it before you say anything about the approach.
 3. **Spec in prose.** Describe required behavior and the evidence that proves it, as observable outcomes. Never as steps to type.
 4. **Predict.** The learner states what they expect, including what they expect to fail.
@@ -157,7 +203,7 @@ After the core gate passes. Optional, chosen by the learner, abandoned at any po
 
 ## Journal
 
-A build project is a hub at `study-artifacts/<slug>.md` with one file per stage at `study-artifacts/<slug>/NN-<stage>.md`. The hub's progress checklist is the ladder, so "continue my studies" resumes at the next unticked stage.
+A build project is a hub at `study-artifacts/<slug>.md` with one file per stage at `study-artifacts/<slug>/NN-<stage>.md`. The hub's progress checklist is the ladder, so "continue my studies" resumes at the next unticked stage. The hub header records the goal, the expertise level, and the cut list; read it before the first reply of a resumed project.
 
 Per-stage fields: core flow as numbered prose, cut list, module map, prediction, result, gap between the two, blocker bucket and root cause, break exercise and diagnosis, swap test result, explain-back in their own words, misses to revisit, rebuild notes for the next stage.
 

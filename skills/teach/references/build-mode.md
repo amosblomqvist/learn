@@ -12,6 +12,7 @@ Load this file when the project is a cloud-native agent system, when the learner
 - Journal template
 - Worked exchange
 - When a course supplies the material
+- Expertise levels in practice
 
 ## 1. Default ladder: cloud-native agent orchestration
 
@@ -192,3 +193,32 @@ Note what the coach does not do: name the fix, mention the build file's last lin
 ## 6. When a course supplies the material
 
 If the learner imported a course that contains projects or exercises, course mode owns the material and build mode owns the production. Map the course's exercise to the stage that practises it, keep the source order as evidence rather than command, and run the normal gate on what the learner built. The learner still attempts before any complete solution appears.
+
+## 7. Expertise levels in practice
+
+The same concept, three ways. The concept is the tracking URI from an MLflow stage: the address the client sends run data to. The learner runs the training script on a laptop; the server runs elsewhere.
+
+**Beginner.** One group per concept, the full block, nothing assumed. Note that the analogy comes before the mechanism, and that the failure mode is named as something they will actually see.
+
+- **What it is:** a URL. Your training script runs on your laptop, the MLflow server runs somewhere else, and the tracking URI is the address your script uses to reach it. It is the phone number, not the conversation.
+- **Why it exists:** the library you call and the server that stores runs are separate programs on separate machines. That split is the point, since many machines can write into one store. Something has to tell the library which store to write to, and the tracking URI is that something.
+- **Its job here:** every logging call in this stage carries that address implicitly. You set it once for the process, and each later call uses it.
+- **What breaks without it:** the client falls back to a local file store. Runs land on your laptop, never reach the server, and the browser stays empty. This is the most common "I logged it and see nothing" failure, and it is not an error message.
+- **How you will know it worked:** the run appears in the browser under the experiment name you set. Same experiment, same page, no local file.
+- **Where the detail lives:** the MLflow tracking documentation, tracking server page.
+- **The trap worth naming:** the port you use from your laptop is the published host port, not the port the server listens on inside its own network. Two numbers, two addresses, and only one of them works from your terminal.
+
+**Intermediate.** Same structure, prerequisites compressed, the trap kept because it is project-specific.
+
+- **What it is:** the address your local script uses to reach the server process.
+- **Why it exists:** the client library and the store are separate processes, so the library needs to be told where the store is.
+- **Its job here:** set once per process, used implicitly by every logging call in the stage.
+- **What breaks without it:** the client writes to a local file store and the browser shows nothing. Silent, no error.
+- **How you will know it worked:** the run shows in the browser under your experiment name.
+- **The trap:** the host port you publish is not the port the server binds inside its own network.
+
+**Advanced.** One bullet, only the part that bites.
+
+- The client defaults to a local file store; point the tracking URI at the published host port, not the container's internal port, or runs land on disk and never reach the server.
+
+The beginner group runs to roughly eight bullets, the advanced one to one. If a beginner block looks like the advanced one, the level was not applied. If an advanced block runs to eight bullets, the learner is being made to read what they already know, which is its own cost.

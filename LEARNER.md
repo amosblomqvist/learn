@@ -32,6 +32,9 @@ Keep every section. Remove the answer text and fill in your own.
   use it / curiosity):
 - Default intensity for new topics (overview / working / comprehensive):
   how deep the teacher goes before you say otherwise.
+- Default expertise for build projects (beginner / intermediate / advanced):
+  how much of the stack you already know, so the teacher scales explanations
+  before stage one.
 
 ## Practical
 

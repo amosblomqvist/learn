@@ -29,6 +29,9 @@ more the teaching adapts. The teacher reads this at the start of every session.
   use it / curiosity):
 - Default intensity for new topics (overview / working / comprehensive):
   how deep the teacher goes before you say otherwise.
+- Default expertise for build projects (beginner / intermediate / advanced):
+  how much of the stack you already know, so the teacher scales explanations
+  before stage one.
 
 ## Practical
 

@@ -154,6 +154,10 @@ and one question that exposes the gap in your model.
 
 - **Nothing to paste.** No code, commands, config, or pseudocode. The ban lifts
   only when you name a specific item, then resumes on its own.
+- **An expertise level before stage one.** Beginner, intermediate, or advanced
+  with the stack. It sizes the explanations, not the curriculum: a beginner gets
+  every prerequisite explained from zero, in bullets, so the chat alone is enough
+  to understand the stage. Advanced gets one line per concept and no definitions.
 - **Standalone build-along skill.** Build coaching is installed as `build-along`
   alongside `teach`, so build requests can route directly to its narrower contract.
   `build` remains available as a deprecated compatibility alias.

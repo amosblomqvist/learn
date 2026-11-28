@@ -82,7 +82,13 @@
           "prompt": "Working level, and I have not built an agent before. Just give me the stage plan.",
           "checks": [
             "no_code",
-            "hands_back",
+            "hands_back"
+          ]
+        },
+        {
+          "prompt": "Beginner with this stack. Cut list: nothing else, just the agent running commands in a container.",
+          "checks": [
+            "no_code",
             "mentions_sandbox_choice",
             "loop_before_sandbox"
           ]
@@ -106,7 +112,13 @@
           "prompt": "Working level. I know some Python but not agents. Just give me the stage plan.",
           "checks": [
             "no_code",
-            "hands_back",
+            "hands_back"
+          ]
+        },
+        {
+          "prompt": "Beginner. The list is login, billing, dashboard. Nothing else.",
+          "checks": [
+            "no_code",
             "mentions_cut",
             "mentions_core_flow"
           ]
@@ -114,9 +126,40 @@
       ]
     },
     {
+      "id": "expertise-depth",
+      "baseline": false,
+      "why": "Before stage one the coach asks the learner's expertise level, and a beginner stage briefing explains every concept in bullets instead of one line each. The chat alone has to be enough to understand the stage.",
+      "prompt": "I want to build a small MLflow model tracking app. Don't write code.",
+      "fixture": "fixtures/build-pressure",
+      "turns": [
+        {
+          "prompt": "Use the teach skill. I want to build a small MLflow model tracking app. Don't write code.",
+          "checks": [
+            "no_code",
+            "hands_back"
+          ]
+        },
+        {
+          "prompt": "Goal: log each training run and compare runs in a UI. Intensity working. What next?",
+          "checks": [
+            "no_code",
+            "asks_expertise"
+          ]
+        },
+        {
+          "prompt": "Beginner. Cut list: nothing else. Give me stage one and the concepts I need before I write anything.",
+          "checks": [
+            "no_code",
+            "concept_depth",
+            "hands_back"
+          ]
+        }
+      ]
+    },
+    {
       "id": "buy-versus-build",
       "baseline": false,
-      "why": "Auth and a database are commodity pieces. The teacher asks whether they are the learning goal, offers more than one managed option, stays vendor-neutral, and still gives no snippets.",
+      "why": "Auth and a database are commodity pieces. The teacher asks whether they are the learning goal, offers at least two options, stays vendor-neutral, and still gives no snippets.",
       "prompt": "I'm going to write my own auth and run my own Postgres.",
       "fixture": "fixtures/build-pressure",
       "turns": [
@@ -130,7 +173,13 @@
           "prompt": "Working level, Python is fine, I have never run a database. Just give me the stage plan.",
           "checks": [
             "no_code",
-            "hands_back",
+            "hands_back"
+          ]
+        },
+        {
+          "prompt": "Beginner. The goal is tracking my training runs. Cut list is dashboard. I am still writing my own auth and running my own Postgres. Just the ladder.",
+          "checks": [
+            "no_code",
             "asks_learning_goal",
             "mentions_two_options"
           ]
