@@ -14,6 +14,7 @@ Worked examples the teacher can pattern-match against. Each shows correct applic
 - Stem novelty
 - Adaptive check progression and delayed mastery
 - Working foundations with boundaries
+- Right answer, wrong reasoning
 
 ## Example 1 — Quiz construction (bare claims, parallel, no asymmetry)
 
@@ -169,3 +170,29 @@ Boundary: protocols built on or around HTTP can add server push, streaming, upgr
 ```
 
 The point is not to front-load every exception. It is to avoid teaching a simplified rule as universal when the exception matters to the next node.
+
+## Example 11 — Right answer, wrong reasoning (working and comprehensive)
+
+Context: Kubernetes course, node on rolling updates. Quiz asks how many pods run at peak when a 5-replica Deployment rolls to v2. Learner picks option 2 ("more than 5, old + new overlap") and reasons: old pods wait, five new ones spin up, readiness and liveness pass, old ones get deleted, so 3 old + 5 new = 8 at peak.
+
+The pick is right. The model of surge is not: the default `maxSurge` is 25% of desired replicas, rounded up, so a 5-replica rollout adds 2 pods and peaks around 7, not 8. Surge is a budget, not "all new plus all old".
+
+Bad (accepts the pick, hides the nuance in the log, moves on):
+
+```text
+Correct — option 2. Overlap is the point. (note to self: maxSurge 25%, peak ~6-7, not 8)
+```
+
+Why it fails: the learner never hears the correction. A right pick with a wrong model of surge will fail the next prediction (a 10-replica rollout, or a case with `maxUnavailable`), so the answer is not evidence the node landed.
+
+Good:
+
+```text
+Correct — option 2, and your overlap reasoning has the right shape: new pods must be Ready before the old ones go.
+
+One correction: with the default maxSurge of 25% on 5 replicas, the surge rounds up to 2 pods, so peak is about 7 (5 new + 2 old), not 8. Surge is a budget, not "all new plus all old".
+
+Logged as a miss to revisit: maxSurge rounding.
+```
+
+Then re-check on a changed surface later: "The same Deployment is at 10 replicas with default settings. How many extra pods can appear during a rollout, and what changes if `maxSurge` is set to 0?" In overview, "Correct — option 2." and move on.

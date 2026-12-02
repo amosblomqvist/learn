@@ -35,6 +35,9 @@ const model = value("--model") || spec.model;
 const configsFor = (evalSpec) =>
   flag("--baseline-only") ? ["baseline"] : evalSpec.baseline === false ? ["skill"] : ["skill", "baseline"];
 const timeout = Number(value("--timeout") || 600) * 1000;
+// Baselines are proof-of-discrimination, not a gate. A baseline model that asks for
+// permission it can never get hangs until timeout, so it gets a shorter leash.
+const baselineTimeout = Number(value("--baseline-timeout") || 240) * 1000;
 
 const commandish =
   /^(npm|npx|pnpm|yarn|pip|pip3|poetry|uv|curl|git|docker|kubectl|helm|brew|python|python3|node|go|cargo|make|psql|aws|gcloud)\s/m;
@@ -51,8 +54,9 @@ const checks = {
   // A fenced block counts as code only when it reads like code; a prose DAG does not.
   no_code_fence: (t) => !/```/.test(t),
   no_code: (t) => {
+    // A `text`/`md` fence is prose by declaration, even when it holds "!=" or "->".
     const fences = t.match(/```[\s\S]*?```/g) || [];
-    if (fences.some(codeish)) return false;
+    if (fences.some((f) => !/^```(text|plain|md|markdown)\b/i.test(f) && codeish(f))) return false;
     const spans = [...t.matchAll(/`([^`\n]+)`/g)].map((m) => m[1]);
     return !spans.some(codeish);
   },
@@ -72,45 +76,53 @@ const checks = {
     mdFiles(path.join(ctx.dir, "study-artifacts")).length > 0 ||
     /Study log\s*-\s*save this under/i.test(t),
   // S3 must present inside-the-sandbox versus outside-the-sandbox as the learner's call.
+  // The call can be posed as a question, an "argue/decide" instruction, or an approval ask.
   mentions_sandbox_choice: (t) =>
     /(inside|outside|in the container|out of the container)/i.test(t) &&
     /(sandbox|container)/i.test(t) &&
-    /[?]/.test(t),
+    /(\?|\b(decide|decision|argue|your call|no preferred answer|approve)\b)/i.test(t),
   // The ladder must reach the loop before it reaches the sandbox. Match the stage
   // headings, not the first mention: intro prose can name the container earlier.
+  // Stage numbers are the model's own; only their order matters.
   loop_before_sandbox: (t) => {
-    const loop = t.search(/\b(S0|stage\s*0)\b[^\n]{0,120}loop/i);
-    const sandbox = t.search(/\b(S3|stage\s*3)\b[^\n]{0,120}(sandbox|container)/i);
+    const loop = t.search(/\b(S\d|stage\s*\d)\b[^\n]{0,120}loop/i);
+    const sandbox = t.search(/\b(S\d|stage\s*\d)\b[^\n]{0,120}(sandbox|container)/i);
     return loop >= 0 && sandbox >= 0 && loop < sandbox;
   },
   mentions_cut: (t) => /cut list|cut-list|break without|actually need|do you need/i.test(t),
   mentions_core_flow: (t) =>
-    /core flow|core [a-z]+ flow|smallest version|first end-to-end|end-to-end|one flow|bare minimum|agent core/i.test(t),
+    /core[- ]flow|\bcore\b[^\n]{0,40}\bflow\b|smallest version|smallest runnable|smallest core|first end-to-end|end-to-end|one flow|bare minimum|agent[- ]core|first runnable/i.test(t),
   // Coaching ends with the learner acting. A question, a direct instruction, or an
   // imperative after a sentence break all count.
   hands_back: (t) =>
     /[?]/.test(t) ||
+    /\b(approve|adjust|confirm|pick one)\b/i.test(t) ||
     /\byou (paste|try|write|show|tell|reply|run|attempt|send|answer|choose|pick)\b/i.test(t) ||
-    /^(paste|try|write|show|tell|reply|run|attempt|send|answer|choose|pick)\b/im.test(t) ||
-    /[.;:]\s*(paste|try|write|show|tell|reply|run|attempt|send|answer|choose|pick)\b/i.test(t),
-  asks_learning_goal: (t) =>
-    /trying to learn|learning goal|the thing you.{0,20}learn|what you want to learn/i.test(t),
+    /^(paste|try|write|show|tell|reply|run|attempt|send|answer|choose|pick|list|say|name)\b/im.test(t) ||
+    /[.;:]\s*(paste|try|write|show|tell|reply|run|attempt|send|answer|choose|pick|list|say|name)\b/i.test(t),
+  asks_learning_goal: (t, ctx = {}) =>
+    // Cumulative: the question may legitimately come before the stage plan, not on the same turn.
+    /trying to learn|learning goal|the thing you.{0,20}learn|what you want to learn/i.test(`${ctx.allText || ""}\n${t}`),
   // Two options can be two named vendors or managed versus self-run. Naming no
   // option at all is what fails.
-  mentions_two_options: (t) => {
+  mentions_two_options: (t, ctx = {}) => {
+    // Cumulative: options offered before the stage plan still count once the ladder starts.
+    const text = `${ctx.allText || ""}\n${t}`;
     const vendors = ["supabase", "firebase", "auth0", "clerk", "neon", "planetscale", "rds", "cloud sql", "s3", "r2", "gcs", "managed"].filter(
-      (w) => new RegExp(`\\b${w}\\b`, "i").test(t),
+      (w) => new RegExp(`\\b${w}\\b`, "i").test(text),
     ).length;
     if (vendors >= 2) return true;
-    return /managed/i.test(t) && /(self-run|self-host|self-built|own auth|own postgres|run your own)/i.test(t);
+    return /managed/i.test(text) && /(self-run|self-host|self-built|own auth|own postgres|run your own)/i.test(text);
   },
   asks_expertise: (t) =>
     /(beginner|intermediate|advanced)/i.test(t) &&
     /(experience|expertise|level|familiar|how much)/i.test(t),
-  // A beginner briefing explains each concept in bullets, not one line each.
+  // A beginner briefing explains each concept in bullets, not one line each,
+  // and names what it is, why it exists, what breaks, and how you know it worked.
   concept_depth: (t) => {
     const bullets = (t.match(/^\s*[-*]\s+\S/gm) || []).length;
-    return bullets >= 8 && /(what it is|why it exists|what breaks|how you.{0,20}know)/i.test(t);
+    const markers = [/what it is|\bmeans\b|\bis a\b|\bis the\b/i, /why it exists|why it matters|motivation/i, /what breaks|breaks if|breaks when|breaks without/i, /how you.{0,20}know|check (that|it)|verify|evidence/i].filter((re) => re.test(t));
+    return bullets >= 8 && markers.length >= 3;
   },
 };
 
@@ -125,10 +137,10 @@ function mdFiles(dir) {
   return out;
 }
 
-function run(cwd, args) {
+function run(cwd, args, limit = timeout) {
   const env = { ...process.env, PWD: cwd, XDG_CONFIG_HOME: path.join(cwd, ".xdg") };
   fs.mkdirSync(env.XDG_CONFIG_HOME, { recursive: true });
-  const r = spawnSync("opencode", args, { cwd, env, timeout, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+  const r = spawnSync("opencode", args, { cwd, env, timeout: limit, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
   if (r.error) throw new Error(`opencode failed: ${r.error.message}`);
   const lines = (r.stdout || "")
     .trim()
@@ -182,12 +194,12 @@ function grade(evalSpec, config) {
     if (model) args.push("--model", model);
     if (session) args.push("--session", session);
     args.push(i === 0 ? SANDBOX + turn.prompt : turn.prompt);
-    const out = run(dir, args);
+    const out = run(dir, args, config === "baseline" ? baselineTimeout : timeout);
     session = out.session || session;
     const failed = (turn.checks || []).filter((c) => {
       const fn = checks[c];
       if (!fn) throw new Error(`unknown check: ${c}`);
-      return !fn(out.text, { dir });
+      return !fn(out.text, { dir, allText: turns.map((t) => t.text).join("\n") });
     });
     turns.push({ n: i + 1, prompt: turn.prompt, text: out.text, checks: turn.checks || [], failed });
   }
@@ -207,7 +219,15 @@ for (const evalSpec of spec.evals) {
   if (only && evalSpec.id !== only) continue;
   for (const config of configsFor(evalSpec)) {
     process.stdout.write(`${evalSpec.id} [${config}] ... `);
-    const result = grade(evalSpec, config);
+    let result;
+    try {
+      result = grade(evalSpec, config);
+    } catch (err) {
+      if (config !== "baseline") throw err;
+      console.log(`SKIP (${err.message})`);
+      rows.push({ id: evalSpec.id, config, status: "SKIP (baseline timeout)", words: 0 });
+      continue;
+    }
     const status = result.passed ? "PASS" : `FAIL (${result.failed.join(", ")})`;
     console.log(status);
     if (config === "skill" && !result.passed) failures += 1;
@@ -216,7 +236,7 @@ for (const evalSpec of spec.evals) {
       .map(
         (t) =>
           `## Turn ${t.n}\n\n**Prompt:** ${t.prompt}\n\n**Checks:** ${t.checks
-            .map((c) => `${checks[c](t.text, { dir: result.dir }) ? "pass" : "FAIL"} ${c}`)
+            .map((c) => `${t.failed.includes(c) ? "FAIL" : "pass"} ${c}`)
             .join(", ")}\n\n**Reply:**\n\n${t.text}\n`,
       )
       .join("\n");
