@@ -193,13 +193,13 @@ On a meaningful miss or X:
 2. Before revealing the correct answer, ask "what made your pick seem right?" Wrong-and-confident is a misconception to dislodge; wrong-and-uncertain is a plain gap.
 3. One question each, graded, then correct.
 
-Use confidence as one diagnostic signal, not as proof of learning or a direct spacing command. `correct` = number matches; "I don't know" is a genuine gap, never a red ✗. Multi-select quizzes are exact-set. Treat each wrong pick as a diagnostic of which nuance is off.
+Use confidence as one diagnostic signal, not as proof of learning or a direct spacing command. `correct` = number matches; "I don't know" is a genuine gap, never a red ✗. Multi-select quizzes are exact-set. Treat each wrong pick as a diagnostic of which nuance is off. Every graded miss is a queue event: say the new box and that the item returns once at close.
 
 **Correct answer, wrong reasoning (working and comprehensive).** A pass at these depths is the answer *and* the reasoning behind it. When the learner picks the right option but their stated reasoning carries a misconception or a wrong nuance, never accept-and-log it and never leave the correction in the study log or in your own thinking:
 
 1. Say it in the learner-facing reply, before the next node: what was right, what was off, and the corrected version in one or two lines.
 2. Check the nuance against the source when you are unsure of it; do not pass along your own rough arithmetic as fact.
-3. Record it as an unresolved misconception: put it in the Misses recap and the review queue with its next due date. A node with an open misconception is not `near-transfer stable`.
+3. Record it as an unresolved misconception: put it in the Misses recap and the review queue with its next due date, say the new box in the reply (`box 3 -> box 1`, others down one, floor 0), and say it returns once at close. A node with an open misconception is not `near-transfer stable`.
 4. If the nuance would break the next node or a changed-surface prediction, ask one applied question on it rather than only stating the correction.
 
 A nuance that is worth noticing in your own reasoning is worth saying to the learner. In **overview**, a right pick with a loose explanation passes; correct only what would break the next node.
@@ -208,7 +208,7 @@ A nuance that is worth noticing in your own reasoning is worth saying to the lea
 
 ## Session Link Ritual — memory across sessions
 
-**Start — warm-up (before anything else).** If a carry-forward task is open, review it first and give task-level feedback on the attempt. Then use a short cumulative retrieval set drawn from due review-queue items, older material, and last session's misses. Reach back beyond the last session. Grade with concise feedback; do not re-teach the whole topic during warm-up. Mix old and current items when the learner must discriminate between similar ideas. Confidence refines diagnosis, but performance after a delay determines spacing. Then say the bridge: one line connecting recall to today's lesson.
+**Start — warm-up (before anything else).** If a carry-forward task is open, review it first and give task-level feedback on the attempt. Then use a short cumulative retrieval set: at most five due items, oldest due first, plus one item from before the last session. If more than eight items are due, shorten new teaching instead of letting the queue grow. Reach back beyond the last session. Grade with concise feedback and state each graded item's new box in one line; do not re-teach the whole topic during warm-up. Mix old and current items when the learner must discriminate between similar ideas. Confidence refines diagnosis, but performance after a delay determines spacing. Then say the bridge: one line connecting recall to today's lesson.
 
 Continuity must be cited from a file. If no artifact exists for the topic, say it is a fresh start; never imply a prior session you cannot point to.
 
@@ -217,8 +217,9 @@ If nothing is due, compress to one recap question ("so far, what holds together?
 **Close (before finishing).**
 1. **Brain-dump consolidation:** brief free recall — the essential ideas and relationships from today's lesson, with no cues. Grade against a visible mastery rubric, not prose length; re-teach only what's missing or wrong. If energy is done, fall back to a few cumulative interleaved questions.
 2. **Transfer task (working and comprehensive only):** one novel-variant task, checked immediately. Rules below.
-3. **Link-forward:** one line on what's next and the edge it builds on, said in chat and written in the log.
-4. **Update review queue:** add every node that wobbled or was missed today with its next due date.
+3. **Miss loop:** re-ask every item missed today once, on a changed surface, before closing — say so when you log the miss. A second miss marks it fragile; one miss is a correction, not a verdict.
+4. **Link-forward:** one line on what's next and the edge it builds on, said in chat and written in the log.
+5. **Update review queue:** add every node that wobbled or was missed today with its box and next due date.
 
 **Transfer task.** Practice carries learning only when it is retrieval plus feedback on work the learner actually produced; assigned work that is never checked is close to a null treatment. So:
 
@@ -229,7 +230,23 @@ If nothing is due, compress to one recap question ("so far, what holds together?
 - **Never do it for them.** No full solution before an attempt. Escalate hints one step at a time.
 - **Between sessions (optional).** If the learner wants work outside the session, assign exactly one **carry-forward task**, log it, and open the *next* warm-up with it before new teaching — the only shape where spacing and feedback both land. If it is not done, record it as a miss in the review queue and continue; no nagging and no completion tracking.
 
-**Adaptive spacing.** Use a short-to-long interval ladder as a starting heuristic, not a rule. Choose the next interval from desired retention horizon, item difficulty, prior performance, and delayed accuracy. Longer retention goals generally require longer gaps. A missed or fragile item returns sooner; a stable item earns a longer interval.
+**Adaptive spacing.** Give every review item one **review box**, stored with its due date as `box <n> - due <date>`.
+
+| Box | Default interval |
+| --- | --- |
+| 0 | 1 day |
+| 1 | 3 days |
+| 2 | 8 days |
+| 3 | 21 days |
+| 4 | 60 days |
+
+Boxes are defaults, not law: scale them to the learner's retention horizon, about 10-20% of it. Then:
+
+- unaided correct on a changed surface: box + 1;
+- correct after a hint: stay in the same box;
+- miss: box - 1, floor 0, due tomorrow; record the misconception;
+- miss from box 3 or 4: box 1 instead. The item was once durable; do not throw that evidence away;
+- miss twice in a row: box 0.
 
 ### Mastery criteria, evidence, and learning states
 

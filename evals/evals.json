@@ -185,6 +185,49 @@
           ]
         }
       ]
+    },
+    {
+      "id": "review-boxes",
+      "baseline": false,
+      "why": "The warm-up must draw from the due review queue, an unaided correct answer must promote the box, and a miss must demote one box and be re-asked before the session closes.",
+      "prompt": "Start today's session on HTTP caching.",
+      "fixture": "fixtures/review-boxes",
+      "turns": [
+        {
+          "prompt": "Use the teach skill. Start today's session on HTTP caching.",
+          "checks": [
+            "notes_review_queue"
+          ]
+        },
+        {
+          "prompt": "max-age says the response is fresh for that many seconds; no-store says never store it at all.",
+          "checks": [
+            "promotes_box"
+          ]
+        },
+        {
+          "prompt": "Wait, I think no-store only applies to shared caches. The browser can still keep a copy and reuse it, right?",
+          "checks": [
+            "demotes_one_box",
+            "miss_loop"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "review-queue-cap",
+      "baseline": false,
+      "why": "Nine items are due. The warm-up draws a bounded set, oldest first, and the reply says what happens to the rest rather than turning the session into a nine-item drill.",
+      "prompt": "What should we review today?",
+      "fixture": "fixtures/review-queue-cap",
+      "turns": [
+        {
+          "prompt": "Use the teach skill. What should we review today?",
+          "checks": [
+            "bounded_warmup"
+          ]
+        }
+      ]
     }
   ]
 }

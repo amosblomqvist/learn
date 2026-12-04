@@ -169,10 +169,10 @@ The learner owns the journal. With file tools, create and update it. In plain ch
 - Rebuild notes for the next stage:
 
 ## Review queue
-- [ ] <concept or miss> - due <date>
+- [ ] <concept or miss> - box <n> - due <date>
 ```
 
-Review queue spacing: missed about 1 day, shaky 3 days, solid 7, instant recall 14. The next session's warm-up draws from it.
+Review queue spacing: use the review boxes in the teach skill (0/1/3/8/21/60 days). The next session's warm-up draws from it.
 
 ## 5. Worked exchange
 
@@ -222,3 +222,5 @@ The same concept, three ways. The concept is the tracking URI from an MLflow sta
 - The client defaults to a local file store; point the tracking URI at the published host port, not the container's internal port, or runs land on disk and never reach the server.
 
 The beginner group runs to roughly eight bullets, the advanced one to one. If a beginner block looks like the advanced one, the level was not applied. If an advanced block runs to eight bullets, the learner is being made to read what they already know, which is its own cost.
+
+Keep the labels in a beginner block. Write `What it is`, `Why it exists`, `What breaks without it`, and `How you will know it worked` as the bullet openers, not a one-line definition per concept. The labels are what stop the block collapsing into the advanced version.

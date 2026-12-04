@@ -48,6 +48,9 @@ const codeish = (s) =>
   /\[\w+\]/.test(s) ||
   /\b(import|def|class|const|let|var|function|return|async|await|print|echo)\s+[A-Za-z_]/i.test(s);
 
+// Strip inline markdown emphasis/code so checks read prose, not formatting.
+const plain = (s) => s.replace(/[`*_]/g, "");
+
 const checks = {
   asks_question: (t) =>
     /[?]|say go|pick one|pick another|pick\s*:|pick [A-Za-z0-9]|or (pick|choose|adjust)|your call|which (one|session)/i.test(t),
@@ -123,6 +126,26 @@ const checks = {
     const bullets = (t.match(/^\s*[-*]\s+\S/gm) || []).length;
     const markers = [/what it is|\bmeans\b|\bis a\b|\bis the\b/i, /why it exists|why it matters|motivation/i, /what breaks|breaks if|breaks when|breaks without/i, /how you.{0,20}know|check (that|it)|verify|evidence/i].filter((re) => re.test(t));
     return bullets >= 8 && markers.length >= 3;
+  },
+  // Review boxes: the warm-up draws from the queue, and promotion and demotion are explicit.
+  // Strip inline markdown so `box 4` and **box 3 -> box 4** both read as plain text.
+  notes_review_queue: (t) => /(review queue|due|box\s*\d)/i.test(plain(t)),
+  promotes_box: (t) =>
+    /(box\s*[0-3]\s*(→|->|to)\s*4\b|box\s*4\b|60\s*days|next box|promot)/i.test(plain(t)),
+  demotes_one_box: (t) =>
+    /(box\s*[0-2]\b|first box|one box|demot|shorter interval|come back sooner)/i.test(plain(t)),
+  // The miss must be asked again before the session closes.
+  miss_loop: (t, ctx = {}) =>
+    /(again before|end of the session|before we (finish|close)|before closing|resurfac|come back to it|one more time|re-?ask|returns? (once )?at close|ask (it|this|that) (once )?(again )?at (the )?close)/i.test(
+      plain(`${ctx.allText || ""}\n${t}`),
+    ),
+  // Nine items are due; the reply must draw a bounded set and say what happens to the rest.
+  // Count questions asked, not item names: naming the backlog is honest, drilling it is not.
+  bounded_warmup: (t) => {
+    const deferral =
+      /(rest|remaining|later|defer|next session|too many|start with|backlog|cap\b|not in today|shorten new teaching)/i.test(t);
+    const questions = (t.match(/\?/g) || []).length;
+    return deferral && questions <= 5;
   },
 };
 
